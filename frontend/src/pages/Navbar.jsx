@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 
@@ -14,139 +14,134 @@ const Navbar = () => {
     { name: "Contact", path: "/contact" },
   ];
 
-  // Detect scroll
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <motion.nav
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6 }}
-      className={`w-full fixed top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/80 backdrop-blur-lg shadow-md border-b border-gray-200"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="flex justify-between items-center px-6 md:px-12 py-4">
+    <>
+      <motion.nav
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className={`w-full fixed top-0 z-50 transition-all duration-500 ${
+          scrolled
+            ? "bg-[#0a1f0f]/95 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.4)] border-b border-[#d4a843]/20"
+            : "bg-transparent"
+        }`}
+      >
+        <div className="flex justify-between items-center px-6 md:px-14 py-4">
 
-        {/* 🔥 Animated Logo */}
-        <div className="flex items-center gap-2 cursor-pointer">
-          <motion.h1 className="text-2xl md:text-3xl font-extrabold tracking-wide">
-            {"MPSB".split("").map((letter, index) => (
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#d4a843] to-[#f0c96e] flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-300">
+              <span className="text-[#0a1f0f] font-black text-sm tracking-tight">M</span>
+            </div>
+            <div className="flex flex-col leading-none">
               <motion.span
-                key={index}
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{
-                  scale: 1.2,
-                  color: "#22c55e",
-                }}
-                className={`inline-block transition ${
-                  scrolled ? "text-gray-800" : "text-white"
-                } hover:drop-shadow-[0_0_12px_rgba(34,197,94,0.9)]`}
+                className="text-xl font-black tracking-widest text-white"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.2 }}
               >
-                {letter}
+                MPSB
               </motion.span>
-            ))}
-          </motion.h1>
-
-          <motion.span
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
-            className={`text-lg md:text-xl font-medium italic ${
-              scrolled
-                ? "bg-gradient-to-r from-green-500 to-emerald-700 bg-clip-text text-transparent"
-                : "text-white"
-            }`}
-          >
-            Foundation
-          </motion.span>
-        </div>
-
-        {/* Desktop Menu */}
-        <div className="hidden md:flex space-x-10 font-medium">
-          {navLinks.map((link, index) => (
-            <NavLink
-              key={index}
-              to={link.path}
-              className={({ isActive }) =>
-                `relative group ${
-                  isActive
-                    ? "text-green-500"
-                    : scrolled
-                    ? "text-gray-700 hover:text-green-600"
-                    : "text-white hover:text-green-300"
-                }`
-              }
-            >
-              {link.name}
-              <span className="absolute left-0 -bottom-1 w-0 h-[2px] bg-green-500 transition-all duration-300 group-hover:w-full"></span>
-            </NavLink>
-          ))}
-        </div>
-
-        {/* CTA Button */}
-        <motion.div whileHover={{ scale: 1.05 }}>
-          <Link to="/contact">
-            <button
-              className={`hidden md:block px-6 py-2 rounded-full font-medium transition duration-300 ${
-                scrolled
-                  ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg"
-                  : "border border-white text-white hover:bg-white hover:text-green-600"
-              }`}
-            >
-              Join Us
-            </button>
+              <motion.span
+                className="text-[10px] tracking-[0.2em] text-[#d4a843] font-semibold uppercase"
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.35 }}
+              >
+                Foundation
+              </motion.span>
+            </div>
           </Link>
-        </motion.div>
 
-        {/* Mobile Menu Button */}
-        <div className="md:hidden">
-          <button onClick={() => setOpen(!open)}>
-            {open ? (
-              <X size={28} className={scrolled ? "text-black" : "text-white"} />
-            ) : (
-              <Menu size={28} className={scrolled ? "text-black" : "text-white"} />
-            )}
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center gap-10">
+            {navLinks.map((link, i) => (
+              <NavLink
+                key={i}
+                to={link.path}
+                className={({ isActive }) =>
+                  `relative text-sm font-semibold tracking-wide uppercase transition-colors duration-300 group ${
+                    isActive ? "text-[#d4a843]" : "text-white/80 hover:text-white"
+                  }`
+                }
+              >
+                {link.name}
+                <span className="absolute -bottom-1 left-0 w-0 h-[1.5px] bg-[#d4a843] transition-all duration-300 group-hover:w-full" />
+              </NavLink>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <motion.div className="hidden md:block" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+            <Link to="/volunteer">
+              <button className="px-6 py-2.5 rounded-full text-sm font-bold uppercase tracking-wider bg-[#d4a843] text-[#0a1f0f] hover:bg-[#f0c96e] transition-all duration-300 shadow-[0_0_20px_rgba(212,168,67,0.35)]">
+                Join Us
+              </button>
+            </Link>
+          </motion.div>
+
+          {/* Mobile Toggle */}
+          <button
+            className="md:hidden text-white z-50"
+            onClick={() => setOpen(!open)}
+            aria-label="Toggle menu"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={open ? "close" : "open"}
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                {open ? <X size={26} /> : <Menu size={26} />}
+              </motion.div>
+            </AnimatePresence>
           </button>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      {open && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="md:hidden flex flex-col items-center gap-6 py-6 bg-white/90 backdrop-blur-lg shadow-md"
-        >
-          {navLinks.map((link, index) => (
-            <NavLink
-              key={index}
-              to={link.path}
-              onClick={() => setOpen(false)}
-              className="text-lg font-medium text-gray-700 hover:text-green-600 transition"
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: "easeInOut" }}
+              className="md:hidden overflow-hidden bg-[#0a1f0f]/98 backdrop-blur-xl border-t border-[#d4a843]/20"
             >
-              {link.name}
-            </NavLink>
-          ))}
-
-          <Link to="/contact" onClick={() => setOpen(false)}>
-            <button className="bg-green-600 text-white px-6 py-2 rounded-full shadow-md hover:bg-green-700 transition">
-              Join Us
-            </button>
-          </Link>
-        </motion.div>
-      )}
-    </motion.nav>
+              <div className="flex flex-col items-center gap-6 py-8 px-6">
+                {navLinks.map((link, i) => (
+                  <NavLink
+                    key={i}
+                    to={link.path}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `text-base font-semibold uppercase tracking-widest transition-colors duration-200 ${
+                        isActive ? "text-[#d4a843]" : "text-white/80 hover:text-[#d4a843]"
+                      }`
+                    }
+                  >
+                    {link.name}
+                  </NavLink>
+                ))}
+                <Link to="/volunteer" onClick={() => setOpen(false)}>
+                  <button className="mt-2 px-8 py-3 rounded-full bg-[#d4a843] text-[#0a1f0f] font-bold text-sm uppercase tracking-wider hover:bg-[#f0c96e] transition-all duration-300">
+                    Join Us
+                  </button>
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
+    </>
   );
 };
 
